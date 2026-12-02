@@ -1,47 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="An open Bible with light rising from its pages and the words The Gospel of John">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="John 1:1: In the beginning was the Word, and the Word was with God, and the Word was God.">
   <defs>
-    <radialGradient id="glow" cx="50%" cy="46%" r="55%">
-      <stop offset="0" stop-color="#d9c3a0" stop-opacity=".55"/>
-      <stop offset=".55" stop-color="#b42027" stop-opacity=".22"/>
+    <radialGradient id="glow" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#b42027" stop-opacity=".35"/>
       <stop offset="1" stop-color="#0f0d0b" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1b1814"/>
-      <stop offset="1" stop-color="#0f0d0b"/>
-    </linearGradient>
-    <linearGradient id="page" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ede4d4"/>
-      <stop offset="1" stop-color="#fffdf9"/>
-    </linearGradient>
   </defs>
-  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="#1b1814"/>
   <rect width="1200" height="800" fill="url(#glow)"/>
-  <g fill="none" stroke="#d9c3a0" stroke-linecap="round" opacity=".5">
-    <path d="M600 470 L600 340" stroke-width="3"/>
-    <path d="M600 470 L470 350" stroke-width="2.5"/>
-    <path d="M600 470 L730 350" stroke-width="2.5"/>
-    <path d="M600 470 L330 365" stroke-width="2"/>
-    <path d="M600 470 L870 365" stroke-width="2"/>
-    <path d="M600 470 L210 330" stroke-width="1.5"/>
-    <path d="M600 470 L990 330" stroke-width="1.5"/>
-  </g>
-  <circle cx="600" cy="300" r="170" fill="none" stroke="#d9c3a0" stroke-opacity=".18" stroke-width="2"/>
-  <circle cx="600" cy="300" r="250" fill="none" stroke="#d9c3a0" stroke-opacity=".1" stroke-width="2"/>
-  <!-- open book -->
-  <path d="M600 520 C520 480 380 470 250 492 L250 690 C380 668 520 678 600 718 Z" fill="url(#page)"/>
-  <path d="M600 520 C680 480 820 470 950 492 L950 690 C820 668 680 678 600 718 Z" fill="url(#page)" opacity=".94"/>
-  <path d="M600 520 L600 718" stroke="#8f161c" stroke-width="4"/>
-  <path d="M250 492 L250 690 C380 668 520 678 600 718 L600 735 C515 695 380 686 238 708 L238 500 Z" fill="#8f161c"/>
-  <path d="M950 492 L950 690 C820 668 680 678 600 718 L600 735 C685 695 820 686 962 708 L962 500 Z" fill="#8f161c"/>
-  <g fill="none" stroke="#6e665b" stroke-opacity=".45" stroke-width="3" stroke-linecap="round">
-    <path d="M300 530 C390 518 490 522 560 548"/>
-    <path d="M300 566 C390 554 490 558 560 584"/>
-    <path d="M300 602 C390 590 490 594 560 620"/>
-    <path d="M640 548 C710 522 810 518 900 530"/>
-    <path d="M640 584 C710 558 810 554 900 566"/>
-    <path d="M640 620 C710 594 810 590 900 602"/>
-  </g>
-  <text x="600" y="110" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="34" fill="#d9c3a0">Right now we're studying</text>
-  <text x="600" y="215" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="800" font-size="92" letter-spacing="-2" fill="#fffdf9">THE GOSPEL</text>
-  <text x="600" y="305" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="800" font-size="92" letter-spacing="-2" fill="#e6454c">OF JOHN</text>
+  <text x="600" y="150" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="700" font-size="26" letter-spacing="8" fill="#d9c3a0">NOW STUDYING</text>
+  <text x="600" y="400" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="800" font-size="270" letter-spacing="-8" fill="#fffdf9">JOHN</text>
+  <rect x="560" y="450" width="80" height="4" fill="#e6454c"/>
+  <text x="600" y="540" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="42" fill="#fffdf9">“In the beginning was the Word, and the Word</text>
+  <text x="600" y="598" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="42" fill="#fffdf9">was with God, and the Word was God.”</text>
+  <text x="600" y="672" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="6" fill="#d9c3a0">JOHN 1:1</text>
 </svg>
