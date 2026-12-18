@@ -814,6 +814,7 @@ img.is-broken { opacity: 0 !important; }
 .post-body ul, .post-body ol { margin: 0 0 1.3em; padding-left: 1.4em; }
 .post-body li { color: inherit; font-size: 18px; line-height: 1.7; margin-bottom: .55em; }
 .post-body h3 { margin-top: 1.9em; }
+.post-body h4 { font-size: clamp(19px, 1.8vw, 22px); margin: 1.6em 0 .4em; letter-spacing: -0.01em; }
 .watch-card { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 22px; align-items: center; margin: 0 0 2.2em; padding: 14px; border-radius: var(--radius); background: var(--ink); color: var(--white); text-decoration: none !important; box-shadow: var(--shadow); transition: transform .35s var(--ease); }
 .post-body a.watch-card { color: var(--white); }
 .watch-card:hover { transform: translateY(-3px); }

@@ -56,6 +56,7 @@ def build_text(name, text, layout):
     html = body.lstrip() if meta.get("standalone") else layout.replace("{{body}}", body)
     html = html.replace("{{title}}", full_title)
     html = html.replace("{{description}}", meta.get("description", ""))
+    html = html.replace("{{og_image}}", meta.get("og_image", "https://dareministries.org/assets/img/old-site/2016-04-Dare-34.jpg"))
     html = html.replace("{{page_class}}", meta.get("class", ""))
     html = html.replace("{{canonical_path}}", "" if path.endswith(".html") else path)
     html = html.replace("{{robots}}", '<meta name="robots" content="noindex, nofollow">' if meta.get("noindex") else "")
@@ -86,7 +87,9 @@ def post_body(raw):
     out = []
     for block in re.split(r"\n\s*\n", raw.strip()):
         lines = block.split("\n")
-        if block.startswith("## "):
+        if block.startswith("### "):
+            out.append(f'<h4 class="h4">{inline(block[4:].strip())}</h4>')
+        elif block.startswith("## "):
             out.append(f'<h3 class="h3">{inline(block[3:].strip())}</h3>')
         elif all(re.match(r"- ", l) for l in lines):
             items = "".join(f"<li>{inline(l[2:].strip())}</li>" for l in lines)
@@ -126,10 +129,17 @@ def post_cards(posts):
         pretty = f"{MONTHS[m - 1][:3]} {d}, {y}"
         cards.append(
             f'          <a class="post-card" href="{{{{root}}}}resources/blog/{p["slug"]}/" data-reveal style="--d:{(i % 3) * 0.06:.2f}s">\n'
-            f'            <div class="thumb"><img src="{{{{root}}}}{p["image"]}" alt="" loading="lazy"></div>\n'
+            f'            <div class="thumb">{yt_img(p, 'loading="lazy" ') if p.get("youtube") else '<img src="{{root}}' + p["image"] + '" alt="" loading="lazy">'}</div>\n'
             f'            <div class="body"><time datetime="{p["date"]}">{pretty}</time><h3>{inline(p["title"])}</h3><p>{inline(p["excerpt"])}</p></div>\n'
             f'          </a>')
     return "\n".join(cards)
+
+
+def yt_img(post, extra=""):
+    """The episode's own YouTube thumbnail (maxres, falling back to hqdefault), loaded by the reader's browser."""
+    vid = post["youtube"]
+    return (f'<img src="https://i.ytimg.com/vi/{vid}/maxresdefault.jpg" alt="" {extra}'
+            f'onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/{vid}/hqdefault.jpg\'">')
 
 
 YT_WATCH = "https://www.youtube.com/watch?v="
@@ -142,31 +152,23 @@ def watch_card(post):
     if not vid:
         return ""
     return f"""<a class="watch-card" href="{YT_WATCH}{vid}" target="_blank" rel="noopener" data-track="watch-episode">
-          <span class="watch-thumb"><img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy"><span class="watch-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span>
+          <span class="watch-thumb">{yt_img(post, 'loading="lazy" ')}<span class="watch-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span>
           <span class="watch-text"><small>Yet I Will Rejoice</small><strong>Watch the full episode on YouTube</strong><span class="watch-sub">Opens in a new tab<span class="sr-only"> (YouTube)</span></span></span>
         </a>"""
 
 
 def post_signup(post):
-    """End-of-post signup: same Mailchimp audience and Yet I Will Rejoice tag as the podcast page."""
+    """End-of-post block: send readers to the video and to subscribe on YouTube (no email signup for now)."""
     vid = post.get("youtube")
     if not vid:
         return ""
-    btn = (f'<a class="btn btn-ghost" href="{YT_WATCH}{vid}" target="_blank" rel="noopener" data-track="watch-episode-end">Watch on YouTube</a>' if vid else "")
     return f"""<aside class="post-signup" aria-labelledby="post-signup-title">
           <h2 class="h3" id="post-signup-title">Keep going with <em>Yet I Will Rejoice.</em></h2>
-          <p>New episodes and articles from the podcast. We will only email you about Yet I Will Rejoice, and you can unsubscribe at any time.</p>
-          <form class="form post-signup-form" data-mailchimp-form action="https://dareministries.us11.list-manage.com/subscribe/post?u=7815c84e349b69a1d9ff1e6c3&amp;id=f63a27c3af&amp;f_id=00dbc4e3f0" method="post" target="_blank" novalidate>
-            <div class="field"><label for="post-email">Email address</label><input id="post-email" name="EMAIL" type="email" autocomplete="email" required></div>
-            <input type="hidden" name="tags" value="10289769">
-            <div aria-hidden="true" style="position:absolute;left:-5000px"><input type="text" name="b_7815c84e349b69a1d9ff1e6c3_f63a27c3af" tabindex="-1" value=""></div>
-            <div class="btn-row" style="align-items:center">
-              <button class="btn btn-ember" type="submit">Sign up <span class="arrow" aria-hidden="true">→</span></button>
-              {btn}
-              <a class="btn btn-ghost" href="{YT_CHANNEL}" target="_blank" rel="noopener" data-track="subscribe-youtube">Subscribe on YouTube</a>
-            </div>
-            <p class="note" data-form-ok hidden role="status"></p>
-          </form>
+          <p>A new episode comes out regularly on YouTube. Subscribe so you never miss one, or watch this one if you would rather hear it than read it.</p>
+          <div class="btn-row" style="align-items:center">
+            <a class="btn btn-ember" href="{YT_CHANNEL}?sub_confirmation=1" target="_blank" rel="noopener" data-track="subscribe-youtube">Subscribe on YouTube <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="{YT_WATCH}{vid}" target="_blank" rel="noopener" data-track="watch-episode-end">Watch this episode</a>
+          </div>
         </aside>"""
 
 
@@ -176,6 +178,7 @@ def render_post(post, newer, older):
     header = json.dumps({
         "path": f"resources/blog/{post['slug']}/", "title": post["title"], "nav": "blog",
         "class": "post", "description": post["excerpt"],
+        **({"og_image": f"https://i.ytimg.com/vi/{post['youtube']}/maxresdefault.jpg"} if post.get("youtube") else {}),
     })
     credit = f'<p class="post-credit">{inline(post["credit"])}</p>' if post.get("credit") else ""
     def link(other, label):
@@ -184,7 +187,7 @@ def render_post(post, newer, older):
         return f'<a href="{{{{root}}}}resources/blog/{other["slug"]}/"><small>{label}</small><span>{inline(other["title"])}</span></a>'
     return f"""<!--{header}-->
     <section class="page-hero post-hero grain">
-      <div class="bg"><img src="{{{{root}}}}{post['image']}" alt=""></div>
+      <div class="bg">{yt_img(post) if post.get("youtube") else '<img src="{{root}}' + post['image'] + '" alt="">'}</div>
       <div class="container">
         <ol class="breadcrumb"><li><a href="{{{{root}}}}">Home</a></li><li><a href="{{{{root}}}}blog/">Blog</a></li></ol>
         <h1 class="display">{inline(post['title'])}</h1>
