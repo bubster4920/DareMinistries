@@ -809,3 +809,24 @@ img.is-broken { opacity: 0 !important; }
 .hero-signup-row input:focus { outline: none; box-shadow: 0 0 0 4px rgba(255,79,31,.3); }
 .hero-signup-note { color: #d9cfc2; margin: 10px 0 0; }
 .hero-signup .note { margin-top: 12px; }
+
+/* Blog posts from Yet I Will Rejoice episodes */
+.post-body ul, .post-body ol { margin: 0 0 1.3em; padding-left: 1.4em; }
+.post-body li { color: inherit; font-size: 18px; line-height: 1.7; margin-bottom: .55em; }
+.post-body h3 { margin-top: 1.9em; }
+.watch-card { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 22px; align-items: center; margin: 0 0 2.2em; padding: 14px; border-radius: var(--radius); background: var(--ink); color: var(--white); text-decoration: none !important; box-shadow: var(--shadow); transition: transform .35s var(--ease); }
+.post-body a.watch-card { color: var(--white); }
+.watch-card:hover { transform: translateY(-3px); }
+.watch-thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--radius) - 6px); background: #2a251f; }
+.watch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.watch-play { position: absolute; inset: 0; display: grid; place-items: center; }
+.watch-play svg { width: 46px; height: 46px; padding: 11px 9px 11px 13px; border-radius: 50%; background: var(--ember); color: var(--white); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.watch-text { display: grid; gap: 4px; padding-right: 10px; }
+.watch-text small { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #e9b48f; font-weight: 600; }
+.watch-text strong { font-size: 20px; line-height: 1.2; }
+.watch-sub { font-size: 14px; color: #d9cfc2; }
+@media (max-width: 560px) { .watch-card { grid-template-columns: 1fr; padding: 12px; } .watch-text { padding: 4px 6px 8px; } }
+.post-signup { margin: 3em 0 0; padding: clamp(24px, 4vw, 40px); border-radius: var(--radius); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+.post-signup h2 { margin: 0 0 10px; }
+.post-signup p { font-size: 16px; line-height: 1.6; margin-bottom: 18px; }
+.post-signup .note { margin: 0; font-size: 15px; }

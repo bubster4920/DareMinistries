@@ -24,6 +24,7 @@
     initLibraryFilter();
     initContactForm();
     initMailchimpForm();
+    initTrackedLinks();
     initImageFallbacks();
     $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
   });
@@ -313,6 +314,15 @@
       if (btn) btn.disabled = true;
       script.src = form.action.replace("/subscribe/post", "/subscribe/post-json") + "&" + params.join("&") + "&c=" + cb;
       document.body.appendChild(script);
+    });
+  }
+
+  /* Count clicks on YouTube buttons in Google Analytics (only sends if the visitor accepted analytics). */
+  function initTrackedLinks() {
+    $$("[data-track]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        if (typeof window.gtag === "function") window.gtag("event", "youtube_click", { link_type: a.getAttribute("data-track"), page_path: location.pathname });
+      });
     });
   }
 

@@ -9,10 +9,12 @@ to the site root, and writes <path>/index.html.
 
 Run from the repository root:  python3 tools/build.py
 """
+import datetime
 import hashlib
 import json
 import pathlib
 import re
+import zoneinfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -74,7 +76,9 @@ def build_text(name, text, layout):
 def inline(text):
     """Escape HTML, then turn [label](url) into links."""
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    return re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", text)
 
 
 def post_body(raw):
@@ -84,6 +88,12 @@ def post_body(raw):
         lines = block.split("\n")
         if block.startswith("## "):
             out.append(f'<h3 class="h3">{inline(block[3:].strip())}</h3>')
+        elif all(re.match(r"- ", l) for l in lines):
+            items = "".join(f"<li>{inline(l[2:].strip())}</li>" for l in lines)
+            out.append(f"<ul>{items}</ul>")
+        elif all(re.match(r"\d+\. ", l) for l in lines):
+            items = "".join(f"<li>{inline(re.sub(r'^\d+\. ', '', l).strip())}</li>" for l in lines)
+            out.append(f"<ol>{items}</ol>")
         elif all(l.startswith(">") for l in lines):
             quote = "<br>\n".join(inline(l[1:].strip()) for l in lines)
             out.append(f"<blockquote><p>{quote}</p></blockquote>")
@@ -101,7 +111,10 @@ def load_posts():
         meta["slug"] = f.stem
         meta["body"] = body
         posts.append(meta)
-    posts.sort(key=lambda m: m["date"], reverse=True)  # newest first
+    # A post dated in the future stays hidden until that day (a daily rebuild publishes it).
+    today = datetime.datetime.now(zoneinfo.ZoneInfo("America/Denver")).date().isoformat()
+    posts = [m for m in posts if m["date"] <= today]
+    posts.sort(key=lambda m: (m["date"], m["slug"]), reverse=True)  # newest first
     return posts
 
 
@@ -117,6 +130,44 @@ def post_cards(posts):
             f'            <div class="body"><time datetime="{p["date"]}">{pretty}</time><h3>{inline(p["title"])}</h3><p>{inline(p["excerpt"])}</p></div>\n'
             f'          </a>')
     return "\n".join(cards)
+
+
+YT_WATCH = "https://www.youtube.com/watch?v="
+YT_CHANNEL = "https://www.youtube.com/@YetIWillRejoice"
+
+
+def watch_card(post):
+    """Big YouTube button with the video's thumbnail (loaded from YouTube by the reader's browser)."""
+    vid = post.get("youtube")
+    if not vid:
+        return ""
+    return f"""<a class="watch-card" href="{YT_WATCH}{vid}" target="_blank" rel="noopener" data-track="watch-episode">
+          <span class="watch-thumb"><img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy"><span class="watch-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span>
+          <span class="watch-text"><small>Yet I Will Rejoice</small><strong>Watch the full episode on YouTube</strong><span class="watch-sub">Opens in a new tab<span class="sr-only"> (YouTube)</span></span></span>
+        </a>"""
+
+
+def post_signup(post):
+    """End-of-post signup: same Mailchimp audience and Yet I Will Rejoice tag as the podcast page."""
+    vid = post.get("youtube")
+    if not vid:
+        return ""
+    btn = (f'<a class="btn btn-ghost" href="{YT_WATCH}{vid}" target="_blank" rel="noopener" data-track="watch-episode-end">Watch on YouTube</a>' if vid else "")
+    return f"""<aside class="post-signup" aria-labelledby="post-signup-title">
+          <h2 class="h3" id="post-signup-title">Keep going with <em>Yet I Will Rejoice.</em></h2>
+          <p>New episodes and articles from the podcast. We will only email you about Yet I Will Rejoice, and you can unsubscribe at any time.</p>
+          <form class="form post-signup-form" data-mailchimp-form action="https://dareministries.us11.list-manage.com/subscribe/post?u=7815c84e349b69a1d9ff1e6c3&amp;id=f63a27c3af&amp;f_id=00dbc4e3f0" method="post" target="_blank" novalidate>
+            <div class="field"><label for="post-email">Email address</label><input id="post-email" name="EMAIL" type="email" autocomplete="email" required></div>
+            <input type="hidden" name="tags" value="10289769">
+            <div aria-hidden="true" style="position:absolute;left:-5000px"><input type="text" name="b_7815c84e349b69a1d9ff1e6c3_f63a27c3af" tabindex="-1" value=""></div>
+            <div class="btn-row" style="align-items:center">
+              <button class="btn btn-ember" type="submit">Sign up <span class="arrow" aria-hidden="true">→</span></button>
+              {btn}
+              <a class="btn btn-ghost" href="{YT_CHANNEL}" target="_blank" rel="noopener" data-track="subscribe-youtube">Subscribe on YouTube</a>
+            </div>
+            <p class="note" data-form-ok hidden role="status"></p>
+          </form>
+        </aside>"""
 
 
 def render_post(post, newer, older):
@@ -142,7 +193,9 @@ def render_post(post, newer, older):
     </section>
     <section class="section">
       <div class="container container-narrow prose post-body">
+        {watch_card(post)}
         {post_body(post['body'])}
+        {post_signup(post)}
         {credit}
         <nav class="post-nav" aria-label="More posts">
           {link(older, "Previous post")}

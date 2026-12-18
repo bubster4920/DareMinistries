@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '15 12 * * *'   # daily, so posts dated in the future go live on their day
 
 permissions:
   contents: read
