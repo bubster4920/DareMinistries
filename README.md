@@ -18,7 +18,7 @@ The website for [dareministries.org](https://dareministries.org): a fast, static
 | `/blog/` | All blog posts (generated from `src/posts/`) |
 | `/resources/blog/<post>/` | Individual blog posts (13 articles carried over from the old site) |
 | `/give/` | Giving funds |
-| `/connect/` | Contact form, emails, map |
+| `/connect/` | Contact form, emails |
 | `/privacy/` | Privacy policy |
 
 ## Editing
