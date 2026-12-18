@@ -5,7 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '15 12 * * *'   # daily, so posts dated in the future go live on their day
+    - cron: '0 15 * * 2'    # Tuesdays 8:00 AM Mountain (MST, UTC-7): scheduled posts go live
+    - cron: '0 15 18 12 *'  # Dec 18 8:00 AM Mountain: launch of the first three articles
+    # In daylight time (Mar 8 - Nov 1) use hour 14 instead of 15 to stay at 8:00 AM Mountain.
 
 permissions:
   contents: read
