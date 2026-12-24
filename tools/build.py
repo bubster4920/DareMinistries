@@ -214,6 +214,28 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
 
+# Short addresses people may type (the paths shown in our ads), mapped to post slugs.
+SHORT_PATHS = {"pray": "how-do-i-pray", "read/bible": "how-do-i-read-the-bible",
+               "gospel": "what-is-the-gospel"}
+
+
+def write_redirect(path, slug):
+    """GitHub Pages has no server redirects, so write a tiny page that forwards to the post.
+    The script keeps the query string (ad click IDs, utm tags); the meta refresh is the fallback."""
+    url = f"/resources/blog/{slug}/"
+    out = ROOT / "blog" / path / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
+        '<title>Redirecting · Dare Ministries</title>\n'
+        f'<link rel="canonical" href="https://dareministries.org{url}">\n'
+        f'<script>location.replace("{url}" + location.search + location.hash);</script>\n'
+        f'<meta http-equiv="refresh" content="0; url={url}">\n'
+        f'</head><body><p><a href="{url}">Continue to the article</a></p></body></html>\n',
+        encoding="utf-8")
+    return out.relative_to(ROOT)
+
+
 def main():
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     POSTS[:] = load_posts()
@@ -224,6 +246,11 @@ def main():
         newer = posts[i - 1] if i > 0 else None
         older = posts[i + 1] if i + 1 < len(posts) else None
         print("built", build_text(post["slug"], render_post(post, newer, older), layout))
+        print("built", write_redirect(post["slug"], post["slug"]))
+    published = {post["slug"] for post in posts}
+    for short, slug in SHORT_PATHS.items():
+        if slug in published:
+            print("built", write_redirect(short, slug))
 
 
 if __name__ == "__main__":
