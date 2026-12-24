@@ -216,7 +216,7 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
 
 # Short addresses people may type (the paths shown in our ads), mapped to post slugs.
 SHORT_PATHS = {"pray": "how-do-i-pray", "read/bible": "how-do-i-read-the-bible",
-               "gospel": "what-is-the-gospel"}
+               "gospel": "what-is-the-gospel", "jesus": "is-jesus-god"}
 
 
 def write_redirect(path, slug):
