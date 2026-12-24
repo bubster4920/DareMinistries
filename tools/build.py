@@ -236,6 +236,21 @@ def write_redirect(path, slug):
     return out.relative_to(ROOT)
 
 
+def write_blog_index_redirect():
+    """/resources/blog/ holds the posts but had no page of its own; forward it to the blog list."""
+    out = ROOT / "resources" / "blog" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
+        '<title>Redirecting · Dare Ministries</title>\n'
+        '<link rel="canonical" href="https://dareministries.org/blog/">\n'
+        '<script>location.replace("/blog/" + location.search + location.hash);</script>\n'
+        '<meta http-equiv="refresh" content="0; url=/blog/">\n'
+        '</head><body><p><a href="/blog/">Continue to the blog</a></p></body></html>\n',
+        encoding="utf-8")
+    return out.relative_to(ROOT)
+
+
 def main():
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     POSTS[:] = load_posts()
@@ -248,6 +263,7 @@ def main():
         print("built", build_text(post["slug"], render_post(post, newer, older), layout))
         print("built", write_redirect(post["slug"], post["slug"]))
     published = {post["slug"] for post in posts}
+    print("built", write_blog_index_redirect())
     for short, slug in SHORT_PATHS.items():
         if slug in published:
             print("built", write_redirect(short, slug))
