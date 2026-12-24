@@ -335,14 +335,15 @@
     });
   }
 
-  /* Analytics consent: Google Analytics stays off until the visitor accepts. */
+  /* Cookie consent: Google Analytics and ad measurement stay off until the visitor accepts. */
   function initConsent() {
     var KEY = "dare-consent";
     function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
     function save(v) {
       try { localStorage.setItem(KEY, v); } catch (e) {}
       if (typeof window.gtag === "function") {
-        window.gtag("consent", "update", { analytics_storage: v === "granted" ? "granted" : "denied" });
+        var s = v === "all" ? "granted" : "denied";
+        window.gtag("consent", "update", { analytics_storage: s, ad_storage: s, ad_user_data: s });
       }
     }
     function close() { var el = document.getElementById("consent-banner"); if (el) el.remove(); }
@@ -353,8 +354,8 @@
       el.className = "consent-banner";
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-label", "Cookie preferences");
-      el.innerHTML = '<p>We use Google Analytics cookies to see, in aggregate, how people use this site. They are off unless you say yes. <a href="' + document.querySelector(".brand").getAttribute("href") + 'privacy/">Privacy policy</a></p>' +
-        '<div class="consent-actions"><button type="button" class="btn consent-decline" data-consent="denied">Decline</button><button type="button" class="btn btn-ember consent-accept" data-consent="granted">Accept</button></div>';
+      el.innerHTML = '<p>We use Google cookies to see how people use this site and whether our Google ads lead to visits and actions here. They are off unless you say yes. <a href="' + document.querySelector(".brand").getAttribute("href") + 'privacy/">Privacy policy</a></p>' +
+        '<div class="consent-actions"><button type="button" class="btn consent-decline" data-consent="denied">Decline</button><button type="button" class="btn btn-ember consent-accept" data-consent="all">Accept</button></div>';
       el.addEventListener("click", function (e) {
         var v = e.target.getAttribute && e.target.getAttribute("data-consent");
         if (v) { save(v); close(); }
@@ -364,7 +365,7 @@
     $$("[data-cookie-settings]").forEach(function (a) {
       a.addEventListener("click", function (e) { e.preventDefault(); open(); });
     });
-    if (!saved()) open();
+    if (!saved() || saved() === "granted") open();
   }
   initConsent();
 
